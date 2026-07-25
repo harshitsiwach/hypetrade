@@ -9,8 +9,20 @@ export function Positions() {
 
   if (!isConnected) {
     return (
-      <div className="flex items-center justify-center h-full text-zinc-500 text-sm">
-        Connect wallet to view positions
+      <div className="flex flex-col items-center justify-center h-full text-[#6B7A99] text-xs gap-3 select-none bg-transparent">
+        <svg className="w-8 h-8 text-[#6B7A99] mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <div className="flex flex-col items-center gap-1">
+          <span className="font-bold text-white text-sm">Wallet Not Connected</span>
+          <span className="text-[#6B7A99] text-xs text-center">Connect your wallet to view active positions and trade history.</span>
+        </div>
+        <button
+          onClick={() => useWalletStore.getState().connect()}
+          className="mt-1 px-4 py-1.5 text-xs font-bold rounded border border-[#00E599] text-[#00E599] hover:bg-[#00E599]/10 transition-all"
+        >
+          Connect Wallet to View Positions
+        </button>
       </div>
     );
   }
@@ -19,25 +31,25 @@ export function Positions() {
   const margin = clearinghouseState?.crossMarginSummary;
 
   return (
-    <div className="flex flex-col h-full overflow-auto">
+    <div className="flex flex-col h-full overflow-auto select-none bg-transparent custom-scrollbar">
       {/* Account summary */}
       {margin && (
-        <div className="grid grid-cols-4 gap-2 px-3 py-2 border-b border-zinc-800 text-xs">
+        <div className="grid grid-cols-4 gap-3 px-4 py-3 border-b border-[#1C2436] text-xs font-mono">
           <div>
-            <span className="text-zinc-500 block">Account Value</span>
-            <span className="text-white font-mono">${parseFloat(margin.accountValue).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="text-[#6B7A99] text-[9px] uppercase tracking-wider block mb-0.5">Account Value</span>
+            <span className="text-white font-bold text-xs">${parseFloat(margin.accountValue).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </div>
           <div>
-            <span className="text-zinc-500 block">Position Notional</span>
-            <span className="text-white font-mono">${parseFloat(margin.totalNtlPos).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="text-[#6B7A99] text-[9px] uppercase tracking-wider block mb-0.5">Position Notional</span>
+            <span className="text-white font-bold text-xs">${parseFloat(margin.totalNtlPos).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </div>
           <div>
-            <span className="text-zinc-500 block">Margin Used</span>
-            <span className="text-white font-mono">${parseFloat(margin.totalMarginUsed).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="text-[#6B7A99] text-[9px] uppercase tracking-wider block mb-0.5">Margin Used</span>
+            <span className="text-white font-bold text-xs">${parseFloat(margin.totalMarginUsed).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </div>
           <div>
-            <span className="text-zinc-500 block">Withdrawable</span>
-            <span className="text-white font-mono">${parseFloat(clearinghouseState?.withdrawable ?? "0").toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="text-[#6B7A99] text-[9px] uppercase tracking-wider block mb-0.5">Withdrawable</span>
+            <span className="text-[#00E599] font-bold text-xs">${parseFloat(clearinghouseState?.withdrawable ?? "0").toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </div>
         </div>
       )}
@@ -46,17 +58,17 @@ export function Positions() {
       {positions.length > 0 ? (
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-zinc-500 border-b border-zinc-800/50">
-              <th className="text-left px-3 py-1.5 font-medium">Asset</th>
-              <th className="text-right px-3 py-1.5 font-medium">Size</th>
-              <th className="text-right px-3 py-1.5 font-medium">Entry</th>
-              <th className="text-right px-3 py-1.5 font-medium">uPnL</th>
-              <th className="text-right px-3 py-1.5 font-medium">ROE</th>
-              <th className="text-right px-3 py-1.5 font-medium">Liq. Price</th>
-              <th className="text-right px-3 py-1.5 font-medium">Margin</th>
+            <tr className="text-[#6B7A99] text-[9px] font-bold uppercase tracking-wider border-b border-[#1C2436]">
+              <th className="text-left px-4 py-2">Asset</th>
+              <th className="text-right px-4 py-2">Size</th>
+              <th className="text-right px-4 py-2">Entry</th>
+              <th className="text-right px-4 py-2">uPnL</th>
+              <th className="text-right px-4 py-2">ROE</th>
+              <th className="text-right px-4 py-2">Liq. Price</th>
+              <th className="text-right px-4 py-2">Margin</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-[#1C2436]/50 font-mono">
             {positions.map(({ position }) => {
               const szi = parseFloat(position.szi);
               const pnl = parseFloat(position.unrealizedPnl);
@@ -64,29 +76,31 @@ export function Positions() {
               const isLong = szi > 0;
 
               return (
-                <tr key={position.coin} className="border-b border-zinc-800/30 hover:bg-zinc-800/30">
-                  <td className="px-3 py-1.5">
-                    <span className={`font-medium ${isLong ? "text-emerald-400" : "text-red-400"}`}>
+                <tr key={position.coin} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="px-4 py-2">
+                    <span className={`font-bold ${isLong ? "text-[#00E599]" : "text-[#FF4D4D]"}`}>
                       {position.coin}
                     </span>
-                    <span className="text-zinc-500 ml-1">{isLong ? "L" : "S"}</span>
+                    <span className={`ml-1.5 px-1.5 py-0.5 text-[8px] rounded font-bold ${isLong ? "bg-[#00E599]/10 text-[#00E599]" : "bg-red-500/10 text-red-400"}`}>
+                      {isLong ? "LONG" : "SHORT"}
+                    </span>
                   </td>
-                  <td className="px-3 py-1.5 text-right font-mono text-zinc-300">
+                  <td className="px-4 py-2 text-right text-white font-bold">
                     {Math.abs(szi).toFixed(4)}
                   </td>
-                  <td className="px-3 py-1.5 text-right font-mono text-zinc-300">
+                  <td className="px-4 py-2 text-right text-[#6B7A99]">
                     ${parseFloat(position.entryPx).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </td>
-                  <td className={`px-3 py-1.5 text-right font-mono ${pnl >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                    {pnl >= 0 ? "+" : ""}{pnl.toFixed(2)}
+                  <td className={`px-4 py-2 text-right font-bold ${pnl >= 0 ? "text-[#00E599]" : "text-[#FF4D4D]"}`}>
+                    {pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}
                   </td>
-                  <td className={`px-3 py-1.5 text-right font-mono ${roe >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  <td className={`px-4 py-2 text-right font-bold ${roe >= 0 ? "text-[#00E599]" : "text-[#FF4D4D]"}`}>
                     {(roe * 100).toFixed(2)}%
                   </td>
-                  <td className="px-3 py-1.5 text-right font-mono text-zinc-400">
+                  <td className="px-4 py-2 text-right text-[#6B7A99]">
                     {position.liquidationPx ? `$${parseFloat(position.liquidationPx).toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "—"}
                   </td>
-                  <td className="px-3 py-1.5 text-right font-mono text-zinc-400">
+                  <td className="px-4 py-2 text-right text-[#6B7A99]">
                     ${parseFloat(position.marginUsed).toFixed(2)}
                   </td>
                 </tr>
@@ -95,44 +109,44 @@ export function Positions() {
           </tbody>
         </table>
       ) : (
-        <div className="flex items-center justify-center py-6 text-zinc-500 text-xs">
-          No open positions
+        <div className="flex flex-col items-center justify-center py-8 text-[#6B7A99] text-xs gap-1">
+          <span>No open positions</span>
         </div>
       )}
 
       {/* Open orders */}
       {openOrders.length > 0 && (
         <>
-          <div className="px-3 py-1.5 border-t border-zinc-800 text-[10px] text-zinc-500 uppercase font-medium">
-            Open Orders ({openOrders.length})
+          <div className="px-4 py-2 border-y border-[#1C2436] text-[9px] text-[#6B7A99] uppercase font-bold tracking-wider">
+            Open Orders <span className="text-white ml-1">{openOrders.length}</span>
           </div>
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-zinc-500 border-b border-zinc-800/50">
-                <th className="text-left px-3 py-1 font-medium">Asset</th>
-                <th className="text-right px-3 py-1 font-medium">Side</th>
-                <th className="text-right px-3 py-1 font-medium">Price</th>
-                <th className="text-right px-3 py-1 font-medium">Size</th>
-                <th className="text-right px-3 py-1 font-medium">Type</th>
-                <th className="text-right px-3 py-1 font-medium"></th>
+              <tr className="text-[#6B7A99] text-[9px] font-bold uppercase tracking-wider border-b border-[#1C2436]">
+                <th className="text-left px-4 py-2">Asset</th>
+                <th className="text-right px-4 py-2">Side</th>
+                <th className="text-right px-4 py-2">Price</th>
+                <th className="text-right px-4 py-2">Size</th>
+                <th className="text-right px-4 py-2">Type</th>
+                <th className="text-right px-4 py-2"></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#1C2436]/50 font-mono">
               {openOrders.map((order) => (
-                <tr key={order.oid} className="border-b border-zinc-800/30 hover:bg-zinc-800/30">
-                  <td className="px-3 py-1 text-zinc-300">{order.coin}</td>
-                  <td className={`px-3 py-1 text-right ${order.side === "B" ? "text-emerald-400" : "text-red-400"}`}>
-                    {order.side === "B" ? "Buy" : "Sell"}
+                <tr key={order.oid} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="px-4 py-2 font-bold text-white">{order.coin}</td>
+                  <td className={`px-4 py-2 text-right font-bold ${order.side === "B" ? "text-[#00E599]" : "text-red-400"}`}>
+                    {order.side === "B" ? "BUY" : "SELL"}
                   </td>
-                  <td className="px-3 py-1 text-right font-mono text-zinc-300">
+                  <td className="px-4 py-2 text-right text-[#6B7A99]">
                     ${parseFloat(order.limitPx).toLocaleString()}
                   </td>
-                  <td className="px-3 py-1 text-right font-mono text-zinc-300">{order.sz}</td>
-                  <td className="px-3 py-1 text-right text-zinc-500">{order.orderType}</td>
-                  <td className="px-3 py-1 text-right">
+                  <td className="px-4 py-2 text-right text-white font-bold">{order.sz}</td>
+                  <td className="px-4 py-2 text-right text-[#6B7A99]">{order.orderType}</td>
+                  <td className="px-4 py-2 text-right">
                     <button
                       onClick={() => cancelOrder(order.coin, order.oid)}
-                      className="text-red-400 hover:text-red-300 text-[10px] px-1.5 py-0.5 border border-red-500/30 rounded hover:bg-red-500/10 transition-colors"
+                      className="text-red-400 hover:text-white text-[9px] font-bold px-2 py-0.5 bg-red-500/10 rounded hover:bg-red-500/30 transition-all"
                     >
                       Cancel
                     </button>

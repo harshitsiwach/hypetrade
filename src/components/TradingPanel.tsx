@@ -37,140 +37,179 @@ export function TradingPanel() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="px-3 py-2 border-b border-zinc-800">
-        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
-          Trade {selectedCoin}
+    <div className="flex flex-col h-full select-none bg-transparent">
+      {/* Panel Header */}
+      <div className="px-3 py-2 border-b border-[#1C2436] flex items-center justify-between">
+        <h3 className="text-[10px] font-bold text-white uppercase tracking-wider">
+          TRADE {selectedCoin}
         </h3>
+        <span className="text-[9px] text-[#00E599] font-bold px-1.5 py-0.5 bg-[#00E599]/10 rounded font-mono">Cross 20x</span>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-3 flex-1">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 p-3 flex-1 overflow-y-auto custom-scrollbar">
         {/* Side toggle */}
-        <div className="grid grid-cols-2 gap-1 p-0.5 bg-zinc-800/50 rounded-md">
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => setSide("long")}
-            className={`py-1.5 text-xs font-medium rounded transition-colors ${
+            className={`py-2 text-xs font-bold rounded transition-all ${
               side === "long"
-                ? "bg-emerald-600 text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#00E599] text-slate-950"
+                : "text-[#6B7A99] hover:text-white bg-[#070A12] border border-[#1C2436]"
             }`}
           >
-            Long
+            Buy / Long
           </button>
           <button
             type="button"
             onClick={() => setSide("short")}
-            className={`py-1.5 text-xs font-medium rounded transition-colors ${
+            className={`py-2 text-xs font-bold rounded transition-all ${
               side === "short"
-                ? "bg-red-600 text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#FF4D4D] text-white"
+                : "text-[#6B7A99] hover:text-white bg-[#070A12] border border-[#1C2436]"
             }`}
           >
-            Short
+            Sell / Short
           </button>
         </div>
 
         {/* Order type toggle */}
-        <div className="grid grid-cols-2 gap-1 p-0.5 bg-zinc-800/50 rounded-md">
+        <div className="flex border-b border-[#1C2436] text-xs font-bold">
           <button
             type="button"
             onClick={() => setOrderType("limit")}
-            className={`py-1.5 text-xs font-medium rounded transition-colors ${
+            className={`flex-1 py-1.5 text-center transition-all relative ${
               orderType === "limit"
-                ? "bg-zinc-600 text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "text-[#00E599]"
+                : "text-[#6B7A99] hover:text-white"
             }`}
           >
             Limit
+            {orderType === "limit" && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#00E599]" />
+            )}
           </button>
           <button
             type="button"
             onClick={() => setOrderType("market")}
-            className={`py-1.5 text-xs font-medium rounded transition-colors ${
+            className={`flex-1 py-1.5 text-center transition-all relative ${
               orderType === "market"
-                ? "bg-zinc-600 text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "text-[#00E599]"
+                : "text-[#6B7A99] hover:text-white"
             }`}
           >
             Market
+            {orderType === "market" && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#00E599]" />
+            )}
           </button>
         </div>
 
         {/* Price input */}
         {orderType === "limit" && (
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] text-zinc-500 uppercase">Price (USD)</label>
-            <div className="flex gap-1">
+            <div className="flex items-center justify-between text-[9px]">
+              <label className="font-bold text-[#6B7A99] uppercase tracking-wider">PRICE</label>
+              <button
+                type="button"
+                onClick={setPriceFromMid}
+                className="font-bold text-[#00E599] hover:text-emerald-300 transition-colors text-[9px]"
+              >
+                Use Mid Price
+              </button>
+            </div>
+            <div className="relative flex items-center">
               <input
                 type="number"
                 step="any"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder={mid ? parseFloat(mid).toFixed(2) : "0.00"}
-                className="flex-1 px-2 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded-md text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 font-mono"
+                placeholder={mid ? parseFloat(mid).toFixed(2) : "63936.50"}
+                className="w-full pl-3 pr-12 py-1.5 text-xs bg-[#070A12] border border-[#1C2436] rounded-lg text-white placeholder-[#6B7A99]/50 focus:outline-none focus:border-[#00E599]/60 font-mono transition-all"
               />
-              <button
-                type="button"
-                onClick={setPriceFromMid}
-                className="px-2 py-1 text-[10px] bg-zinc-700 text-zinc-300 rounded hover:bg-zinc-600 transition-colors"
-              >
-                Mid
-              </button>
+              <span className="absolute right-3 text-[9px] font-bold text-[#6B7A99] pointer-events-none">USD</span>
             </div>
           </div>
         )}
 
         {/* Size input */}
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] text-zinc-500 uppercase">
-            Size ({selectedCoin})
+          <label className="text-[9px] font-bold text-[#6B7A99] uppercase tracking-wider">
+            SIZE
           </label>
-          <input
-            type="number"
-            step="any"
-            value={size}
-            onChange={(e) => setSize(e.target.value)}
-            placeholder={`0.${"0".repeat(szDecimals - 1)}1`}
-            className="px-2 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded-md text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 font-mono"
-          />
+          <div className="relative flex items-center">
+            <input
+              type="number"
+              step="any"
+              value={size}
+              onChange={(e) => setSize(e.target.value)}
+              placeholder={szDecimals > 0 ? `0.${"0".repeat(szDecimals - 1)}1` : "0.00"}
+              className="w-full pl-3 pr-14 py-1.5 text-xs bg-[#070A12] border border-[#1C2436] rounded-lg text-white placeholder-[#6B7A99]/50 focus:outline-none focus:border-[#00E599]/60 font-mono transition-all"
+            />
+            <span className="absolute right-3 text-[9px] font-bold text-[#6B7A99] pointer-events-none uppercase">{selectedCoin}</span>
+          </div>
+
+          {/* Quick Percentages */}
+          <div className="grid grid-cols-4 gap-1 mt-1">
+            {[25, 50, 75, 100].map((pct) => (
+              <button
+                key={pct}
+                type="button"
+                className="py-1 text-[9px] font-bold bg-[#070A12] border border-[#1C2436] rounded text-[#6B7A99] hover:text-white hover:bg-white/10 transition-colors"
+                onClick={() => {
+                  setSize((100 * (pct / 100)).toString());
+                }}
+              >
+                {pct}%
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Notional estimate */}
-        {size && mid && (
-          <div className="text-[10px] text-zinc-500">
-            ≈ ${(parseFloat(size) * parseFloat(mid)).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+        {/* Summary */}
+        <div className="flex flex-col gap-0.5 text-[10px] font-mono text-[#6B7A99]">
+          <div className="flex justify-between">
+            <span>Order Value:</span>
+            <span className="text-white font-bold">
+              {size && mid ? `$${(parseFloat(size) * parseFloat(mid)).toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "$0.00"}
+            </span>
           </div>
-        )}
+          <div className="flex justify-between">
+            <span>Est. Fee:</span>
+            <span className="text-white font-bold">0.035%</span>
+          </div>
+        </div>
 
-        {/* Submit button */}
-        <button
-          type="submit"
-          disabled={!isConnected || isSubmitting || !size || (orderType === "limit" && !price)}
-          className={`mt-auto py-2.5 rounded-md text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-            side === "long"
-              ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-              : "bg-red-600 hover:bg-red-500 text-white"
-          }`}
-        >
-          {!isConnected
-            ? "Connect Wallet"
-            : isSubmitting
-            ? "Submitting..."
-            : `${side === "long" ? "Buy" : "Sell"} ${selectedCoin}`}
-        </button>
+        {/* Main Submit CTA Button */}
+        <div className="mt-auto pt-1">
+          <button
+            type="submit"
+            disabled={!isConnected || isSubmitting || !size || (orderType === "limit" && !price)}
+            className={`w-full py-2.5 rounded-lg text-xs font-bold tracking-wide transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+              side === "long"
+                ? "bg-[#00E599] hover:bg-emerald-400 text-slate-950"
+                : "bg-[#FF4D4D] hover:bg-red-400 text-white"
+            }`}
+          >
+            {!isConnected
+              ? "Connect Wallet"
+              : isSubmitting
+              ? "Submitting..."
+              : `${side === "long" ? "Buy / Long" : "Sell / Short"} ${selectedCoin}`}
+          </button>
+        </div>
 
         {/* Status messages */}
         {lastError && (
-          <div className="flex items-center justify-between px-2 py-1.5 bg-red-500/10 border border-red-500/20 rounded-md">
-            <span className="text-[11px] text-red-400">{lastError}</span>
-            <button type="button" onClick={clearMessages} className="text-red-400 hover:text-red-300 text-xs">✕</button>
+          <div className="flex items-center justify-between p-2 bg-red-500/10 border border-red-500/20 rounded mt-1">
+            <span className="text-[10px] text-red-400 font-bold">{lastError}</span>
+            <button type="button" onClick={clearMessages} className="text-red-400 hover:text-red-300">✕</button>
           </div>
         )}
         {lastSuccess && (
-          <div className="flex items-center justify-between px-2 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-md">
-            <span className="text-[11px] text-emerald-400">{lastSuccess}</span>
-            <button type="button" onClick={clearMessages} className="text-emerald-400 hover:text-emerald-300 text-xs">✕</button>
+          <div className="flex items-center justify-between p-2 bg-[#00E599]/10 border border-[#00E599]/20 rounded mt-1">
+            <span className="text-[10px] text-[#00E599] font-bold">{lastSuccess}</span>
+            <button type="button" onClick={clearMessages} className="text-[#00E599] hover:text-emerald-300">✕</button>
           </div>
         )}
       </form>

@@ -100,12 +100,13 @@ export const useMarketStore = create<MarketState>((set, get) => ({
     hlWebSocket.connect();
 
     // 4. Subscribe to allMids via WS for live streaming
+    if (unsubMids) unsubMids();
     unsubMids = hlWebSocket.subscribe(
       { type: "allMids" },
       "allMids",
       (data) => {
         const d = data as { mids: Record<string, string> };
-        if (d.mids && Object.keys(d.mids).length > 0) {
+        if (d && d.mids && Object.keys(d.mids).length > 0) {
           set({ mids: d.mids });
         }
       }
@@ -140,8 +141,8 @@ export const useMarketStore = create<MarketState>((set, get) => ({
       "l2Book",
       (data) => {
         const d = data as { coin: string; levels: [WsLevel[], WsLevel[]] };
-        if (d.coin === coin) {
-          set({ bids: d.levels[0].slice(0, 15), asks: d.levels[1].slice(0, 15) });
+        if (d && d.coin === coin && d.levels) {
+          set({ bids: (d.levels[0] || []).slice(0, 15), asks: (d.levels[1] || []).slice(0, 15) });
         }
       }
     );
@@ -152,9 +153,12 @@ export const useMarketStore = create<MarketState>((set, get) => ({
       "trades",
       (data) => {
         const d = data as WsTrade[];
-        set((state) => ({
-          trades: [...d.reverse(), ...state.trades].slice(0, 50),
-        }));
+        if (Array.isArray(d)) {
+          const newTrades = [...d].reverse();
+          set((state) => ({
+            trades: [...newTrades, ...state.trades].slice(0, 50),
+          }));
+        }
       }
     );
 
@@ -165,6 +169,7 @@ export const useMarketStore = create<MarketState>((set, get) => ({
       "candle",
       (data) => {
         const d = data as Candle;
+        if (!d || !d.t) return;
         set((state) => {
           const candles = [...state.candles];
           const lastIdx = candles.length - 1;
@@ -182,7 +187,18 @@ export const useMarketStore = create<MarketState>((set, get) => ({
     const endTime = Date.now();
     const startTime = endTime - 500 * getIntervalMs(interval);
     getCandleSnapshot(coin, interval, startTime, endTime)
-      .then((candles) => set({ candles }))
+      .then((snapshotCandles) => {
+        if (Array.isArray(snapshotCandles) && snapshotCandles.length > 0) {
+          set((state) => {
+            // Merge snapshot with existing candles and deduplicate
+            const candleMap = new Map<number, Candle>();
+            for (const c of snapshotCandles) candleMap.set(c.t, c);
+            for (const c of state.candles) candleMap.set(c.t, c);
+            const merged = Array.from(candleMap.values()).sort((a, b) => a.t - b.t);
+            return { candles: merged.slice(-500) };
+          });
+        }
+      })
       .catch(console.error);
   },
 }));

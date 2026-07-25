@@ -45,7 +45,10 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     set({ isConnecting: true });
     try {
       const provider = new BrowserProvider(ethereum);
-      const accounts = await provider.send("eth_requestAccounts", []);
+      const accounts = await provider.send("eth_requestAccounts", []).catch((err) => {
+        console.warn("Wallet connection request rejected:", err);
+        return [];
+      });
       const address = accounts[0]?.toLowerCase();
 
       if (address) {
